@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMarket - Online Grocery</title>
+    <style>
+        /* Basic Reset and Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            background-color: #2ecc71;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+        }
+
+        .cart-icon {
+            cursor: pointer;
+            position: relative;
+            background: white;
+            color: #2ecc71;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+        }
+
+        /* Main Container */
+        .container {
+            display: flex;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        /* Product Grid */
+        .products {
+            flex: 3;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            background-color: #eee;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .price {
+            color: #2ecc71;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #27ae60;
+        }
+
+        /* Shopping Cart Sidebar */
+        .cart-sidebar {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 80px;
+        }
+
+        .cart-items {
+            list-style: none;
+            margin: 20px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .checkout-btn {
+            background-color: #333;
+            margin-top: 20px;
+        }
+
+        .checkout-btn:hover {
+            background-color: #555;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .cart-sidebar {
+                position: static;
+                margin-top: 20px;
+            }
+        }
+    </style>
+    <!-- Using FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <h1><i class="fas fa-supermarket"></i> FreshMarket</h1>
+        <div class="cart-icon" onclick="scrollToCart()">
+            <i class="fas fa-shopping-cart"></i> Cart
+            <span class="cart-count" id="cart-count">0</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Product Section -->
+        <div class="products" id="product-list">
+            <!-- Products will be injected here by JavaScript -->
+        </div>
+
+        <!-- Cart Section -->
+        <div class="cart-sidebar" id="cart-section">
+            <h2>Your Cart</h2>
+            <ul class="cart-items" id="cart-items">
+                <li style="text-align: center; color: #999;">Your cart is empty</li>
+            </ul>
+            <div class="total">
+                Total: $<span id="total-price">0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        // Sample Product Data
+        const products = [
+            { id: 1, name: 'Fresh Apples', price: 2.99, icon: '🍎' },
+            { id: 2, name: 'Bananas', price: 1.50, icon: '🍌' },
+            { id: 3, name: 'Organic Milk', price: 3.49, icon: '🥛' },
+            { id: 4, name: 'Whole Bread', price: 2.20, icon: '🍞' },
+            { id: 5, name: 'Fresh Eggs', price: 4.50, icon: '🥚' },
+            { id: 6, name: 'Chicken Breast', price: 8.99, icon: '🍗' },
+            { id: 7, name: 'Carrots', price: 1.20, icon: '🥕' },
+            { id: 8, name: 'Broccoli', price: 2.10, icon: '🥦' },
+        ];
+
+        let cart = [];
+
+        // Initialize the website
+        function init() {
+            renderProducts();
+        }
+
+        // Render Products to the DOM
+        function renderProducts() {
+            const productList = document.getElementById('product-list');
+            productList.innerHTML = '';
+
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-image">${product.icon}</div>
+                    <h3>${product.name}</h3>
+                    <div class="price">$${product.price.toFixed(2)}</div>
+                    <button onclick="addToCart(${product.id})">Add to Cart</button>
+                </div>
+                `;
+                productList.appendChild(productCard);
+            });
+        }
+
+        // Add item to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartUI();
+        }
+
+        // Remove item from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        }
+
+        // Update Cart UI
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartCountElement = document.getElementById('cart-count');
+            const totalPriceElement = document.getElementById('total-price');
+
+            cartItemsContainer.innerHTML = '';
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<li style="text-align: center; color: #999;">Your cart is empty</li>';
+            } else {
+                cart.forEach(item => {
+                    totalItems += item.quantity;
+                    totalPrice += item.price * item.quantity;
+
+                    const li = document.createElement('li');
+                    li.className = 'cart-item';
+                    li.innerHTML = `
+                        <div>
+                            <strong>${item.name}</strong> x ${item.quantity}
+                            <div style="font-size: 0.8em; color: #666;">$${(item.price * item.quantity).toFixed(2)}</div>
+                        </div>
+                        <button style="width: auto; padding: 5px 10px; background: #e74c3c;" onclick="removeFromCart(${item.id})">Remove</button>
+                    `;
+                    cartItemsContainer.appendChild(li);
+                });
+            }
+
+            cartCountElement.textContent = totalItems;
+            totalPriceElement.textContent = totalPrice.toFixed(2);
+        }
+
+        // Checkout function
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            alert(`Thank you for your purchase! Total: $${document.getElementById('total-price').textContent}`);
+            cart = [];
+            updateCartUI();
+        }
+
+        // Scroll to cart on mobile
+        function scrollToCart() {
+            document.getElementById('cart-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+      </html>
